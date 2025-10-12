@@ -4,30 +4,32 @@ from openai import OpenAI
 load_dotenv()
 client = OpenAI()
 
-# Prompt for summarization
-prompt = """
-Describe the following movie using emojis.
+# --- Few-shot ingredients (your content) ---
+prompt_system = "You are a helpful assistant whose goal is to write short poems."
+prompt = "Write a short poem about summer, based on the given examples."
+examples = {
+    "nature": "Birdsong fills the air,\nMountains high and valleys deep,\nNature's music sweet.",
+    "winter": "Snow blankets the ground,\nSilence is the only sound,\nWinter's beauty found."
+}
 
-{movie}: """
+# Turn few-shot examples into alternating user/assistant messages
+few_shots = []
+for topic, poem in examples.items():
+    few_shots.append({"role": "user", "content": f"Write a short poem about {topic}."})
+    few_shots.append({"role": "assistant", "content": poem})
 
-# Few-show examples
-examples = [
-    { "input": "Titanic", "output": "🛳️🌊❤️🧊🎶🔥🚢💔👫💑" },
-    { "input": "The Matrix", "output": "🕶️💊💥👾🔮🌃👨🏻‍💻🔁🔓💪" }
-]
+# Final message asks for "summer"
+messages = (
+    [{"role": "system", "content": prompt_system}]
+    + few_shots
+    + [{"role": "user", "content": prompt}]
+)
 
-# Sending the examples and then asking the question for Toy Story
-movie = "Toy Story"
 response = client.chat.completions.create(
     model="gpt-3.5-turbo",
-    messages=[
-        {"role": "system", "content": "You are a helpful assistant."},
-        {"role": "user", "content": prompt.format(movie=examples[0]["input"])},
-        {"role": "assistant", "content": examples[0]["output"]},
-        {"role": "user", "content": prompt.format(movie=examples[1]["input"])},
-        {"role": "assistant", "content": examples[1]["output"]},
-        {"role": "user", "content": prompt.format(movie=movie)},
-    ],
+    messages=messages,
+    temperature=0.7,
+    max_tokens=80,
 )
 
 print(response.choices[0].message.content)
