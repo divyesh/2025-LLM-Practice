@@ -2,7 +2,7 @@ FROM python:3.9-slim
 
 WORKDIR /app
 
-COPY fs2.py .
+COPY fs.py .
 COPY requirements.txt .
 COPY .env .
 
